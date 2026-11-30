@@ -1,8 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
@@ -10,7 +12,9 @@ namespace helloapp
 {
     public partial class MainWindow : Window
     {
+        private const double MoveStep = 1.0;
         private WriteableBitmap _bitmap;
+        private bool _isUpdatingCameraUi;
 
         public int CanvasWidth { get; } = 2000;
         public int CanvasHeight { get; } = 1000;
@@ -122,15 +126,15 @@ namespace helloapp
 
         private void OnCameraControlChanged(object sender, RoutedEventArgs e)
         {
-            if (!IsInitialized) return;
+            if (!IsInitialized || _isUpdatingCameraUi) return;
 
             if (RotXValueText != null) RotXValueText.Text = $"{RotXSlider.Value}°";
             if (RotYValueText != null) RotYValueText.Text = $"{RotYSlider.Value}°";
             if (RotZValueText != null) RotZValueText.Text = $"{RotZSlider.Value}°";
 
-            double.TryParse(CameraXBox.Text, out double x);
-            double.TryParse(CameraYBox.Text, out double y);
-            double.TryParse(CameraZBox.Text, out double z);
+            TryParseDouble(CameraXBox.Text, out double x);
+            TryParseDouble(CameraYBox.Text, out double y);
+            TryParseDouble(CameraZBox.Text, out double z);
 
             double xr = RotXSlider.Value * Math.PI / 180.0;
             double yr = RotYSlider.Value * Math.PI / 180.0;
@@ -140,11 +144,87 @@ namespace helloapp
             OnCameraChange(cameraAnchor);
         }
 
+        private static bool TryParseDouble(string text, out double value)
+        {
+            return double.TryParse(
+                text.Trim().Replace(',', '.'),
+                NumberStyles.Float,
+                CultureInfo.InvariantCulture,
+                out value);
+        }
+
         private void OnCameraChange(Anchor camera)
         {
             _w.Camera = camera;
             Render();
-            
+        }
+
+        private void OnCanvasMouseDown(object sender, MouseButtonEventArgs e)
+        {
+            CanvasImage.Focus();
+        }
+
+        private void OnWindowKeyDown(object sender, KeyEventArgs e)
+        {
+            if (Keyboard.FocusedElement is TextBox)
+            {
+                if (e.Key == Key.Escape || e.Key == Key.Enter)
+                {
+                    CanvasImage.Focus();
+                    e.Handled = true;
+                }
+                return;
+            }
+
+            double dx = 0;
+            double dz = 0;
+
+            switch (e.Key)
+            {
+                case Key.W:
+                    dz = MoveStep;
+                    break;
+                case Key.S:
+                    dz = -MoveStep;
+                    break;
+                case Key.A:
+                    dx = -MoveStep;
+                    break;
+                case Key.D:
+                    dx = MoveStep;
+                    break;
+                default:
+                    return;
+            }
+
+            var current = _w.Camera;
+            var nextPos = new Point(current.Center.X + dx, current.Center.Y, current.Center.Z + dz);
+            var nextCamera = new Anchor(nextPos, current.Xr, current.Yr, current.Zr);
+
+            _isUpdatingCameraUi = true;
+            CameraXBox.Text = nextPos.X.ToString("0.##", CultureInfo.InvariantCulture);
+            CameraZBox.Text = nextPos.Z.ToString("0.##", CultureInfo.InvariantCulture);
+            _isUpdatingCameraUi = false;
+
+            OnCameraChange(nextCamera);
+            e.Handled = true;
+        }
+
+        private void OnAddObjectClick(object sender, RoutedEventArgs e)
+        {
+            var camPos = _w.Camera.Center;
+            var dialog = new AddObjectWindow(camPos.X, camPos.Y, camPos.Z + 80)
+            {
+                Owner = this
+            };
+
+            if (dialog.ShowDialog() == true && dialog.CreatedObject != null)
+            {
+                _w.AddObject(dialog.CreatedObject);
+                Render();
+            }
+
+            CanvasImage.Focus();
         }
     }
 }

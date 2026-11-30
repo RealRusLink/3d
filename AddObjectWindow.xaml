@@ -1,0 +1,80 @@
+<Window x:Class="helloapp.AddObjectWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.modernwpf.com/2019"
+        ui:WindowHelper.UseModernWindowStyle="True"
+        ui:ThemeManager.RequestedTheme="Light"
+        Title="Add Object"
+        Width="320"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        Background="White">
+
+    <StackPanel Margin="16">
+        <TextBlock Text="Shape" Foreground="Black" Margin="0,0,0,4"/>
+        <ComboBox x:Name="ShapeComboBox" SelectedIndex="0" HorizontalAlignment="Stretch" Margin="0,0,0,12">
+            <ComboBoxItem Content="Cube"/>
+            <ComboBoxItem Content="Pyramid"/>
+        </ComboBox>
+
+        <TextBlock Text="Position" Foreground="Black" FontWeight="Bold" Margin="0,0,0,6"/>
+        <Grid Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="8"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="8"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="X:" Foreground="Black" Margin="0,0,0,2"/>
+                <TextBox x:Name="PosXBox" Text="0"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="Y:" Foreground="Black" Margin="0,0,0,2"/>
+                <TextBox x:Name="PosYBox" Text="0"/>
+            </StackPanel>
+            <StackPanel Grid.Column="4">
+                <TextBlock Text="Z:" Foreground="Black" Margin="0,0,0,2"/>
+                <TextBox x:Name="PosZBox" Text="80"/>
+            </StackPanel>
+        </Grid>
+
+        <TextBlock Text="Scale" Foreground="Black" Margin="0,0,0,4"/>
+        <TextBox x:Name="ScaleBox" Text="40" Margin="0,0,0,12"/>
+
+        <TextBlock Text="Rotation (°)" Foreground="Black" FontWeight="Bold" Margin="0,0,0,6"/>
+        <Grid Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="8"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="8"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="X:" Foreground="Black" Margin="0,0,0,2"/>
+                <TextBox x:Name="RotXBox" Text="0"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="Y:" Foreground="Black" Margin="0,0,0,2"/>
+                <TextBox x:Name="RotYBox" Text="0"/>
+            </StackPanel>
+            <StackPanel Grid.Column="4">
+                <TextBlock Text="Z:" Foreground="Black" Margin="0,0,0,2"/>
+                <TextBox x:Name="RotZBox" Text="0"/>
+            </StackPanel>
+        </Grid>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="8"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Button Grid.Column="0" Content="Add" IsDefault="True" HorizontalAlignment="Stretch" Click="OnAddClick" Foreground="Black"/>
+            <Button Grid.Column="2" Content="Cancel" IsCancel="True" HorizontalAlignment="Stretch" Foreground="Black"/>
+        </Grid>
+    </StackPanel>
+</Window>

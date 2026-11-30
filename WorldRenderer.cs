@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 
@@ -7,15 +8,20 @@ public class WorldRenderer
 {
     public Anchor Camera { get; set; }
     public Anchor WorldAnchor { get; init; }
-    public MeshObject[] Objects { get; init; } 
+    public List<MeshObject> Objects { get; } 
 
     public WorldRenderer(List<MeshObject> objects, Anchor camera)
     {
         WorldAnchor = Anchor.Zero;
 
-        Objects = [.. objects];
+        Objects = new List<MeshObject>(objects);
 
         Camera = camera;
+    }
+
+    public void AddObject(MeshObject meshObject)
+    {
+        Objects.Add(meshObject);
     }
 
     private static Point ObjectToWorld(Anchor from, Anchor to, Point point)
@@ -34,13 +40,12 @@ public class WorldRenderer
 
     private static Point[] _transformPoints(Anchor from, Anchor to, ReadOnlySpan<Point> points, PointTransformer transformer)
     {
-        var transformedPoints = new Point[points.Length];
-
-        for (int i = 0; i < points.Length; i++)
+        var transformedPoints = points.ToArray();
+        
+        Parallel.For(0, transformedPoints.Length, (i) =>
         {
-            transformedPoints[i] = transformer(from, to, points[i]);
-        }
-
+            transformedPoints[i] = transformer(from, to, transformedPoints[i]);
+        });
         return transformedPoints;
     }
 
@@ -48,16 +53,16 @@ public class WorldRenderer
     {
         get
         {
-            int count = Objects.Length;
+            int count = Objects.Count;
             var transformedPoints = new Point[count][];
             var triangles = new int[count][];
 
-            for (var i = 0; i < count; i++)
+            Parallel.For(0, count, (i) =>
             {
                 var meshObject = Objects[i];
                 transformedPoints[i] = _transformPoints(meshObject.Center, WorldAnchor, meshObject.Points, ObjectToWorld);
                 triangles[i] = meshObject.Triangles.ToArray(); 
-            }
+            });
 
             return (transformedPoints, triangles);
         }
@@ -75,12 +80,6 @@ public class WorldRenderer
                 var objectPoints = points[i];
                 transformedPoints[i] = _transformPoints(WorldAnchor, Camera, objectPoints, WorldToCamera);
             });
-            
-            // for (var i = 0; i < points.Length; i++)
-            // {
-            //     var objectPoints = points[i];
-            //     transformedPoints[i] = _transformPoints(WorldAnchor, Camera, objectPoints, WorldToCamera);
-            // }
 
             return (transformedPoints, triangles);
         }
