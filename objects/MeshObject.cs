@@ -23,6 +23,15 @@ public class MeshObject
 
     public double Scale;
 
+
+    public void ToScale()
+    {
+        for (int i = 0; i < _points.Count; i++)
+        {
+            _points[i] *= Scale;
+        }
+    }
+    
     public int AddPoint(Point p)
     {
         _points.Add(p);

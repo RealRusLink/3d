@@ -1,0 +1,64 @@
+﻿<Window x:Class="helloapp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.modernwpf.com/2019"
+        ui:WindowHelper.UseModernWindowStyle="True"
+        ui:ThemeManager.IsThemeAware="True"
+        Title="Pixel Canvas" Height="1000" Width="2000"
+        WindowStartupLocation="CenterScreen">
+
+    <Grid Background="Black">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="320" />
+        </Grid.ColumnDefinitions>
+
+        <Image Grid.Column="0"
+               x:Name="CanvasImage"
+               Stretch="Uniform"
+               RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+
+        <ScrollViewer Grid.Column="1" Background="#1E1E1E" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="16">
+                <TextBlock Text="Положение камеры" Foreground="White" FontSize="16" FontWeight="Bold" Margin="0,0,0,12"/>
+
+                <TextBlock Text="X:" Foreground="White" Margin="0,0,0,4"/>
+                <TextBox x:Name="CameraXBox" Text="0" Margin="0,0,0,8" TextChanged="OnCameraControlChanged"/>
+
+                <TextBlock Text="Y:" Foreground="White" Margin="0,0,0,4"/>
+                <TextBox x:Name="CameraYBox" Text="0" Margin="0,0,0,8" TextChanged="OnCameraControlChanged"/>
+
+                <TextBlock Text="Z:" Foreground="White" Margin="0,0,0,4"/>
+                <TextBox x:Name="CameraZBox" Text="0" Margin="0,0,0,16" TextChanged="OnCameraControlChanged"/>
+
+                <Separator Margin="0,0,0,16"/>
+
+                <TextBlock Text="Поворот камеры (°)" Foreground="White" FontSize="16" FontWeight="Bold" Margin="0,0,0,12"/>
+
+                <StackPanel Margin="0,0,0,8">
+                    <Grid>
+                        <TextBlock Text="Ось X:" Foreground="White"/>
+                        <TextBlock x:Name="RotXValueText" Text="0°" Foreground="White" HorizontalAlignment="Right"/>
+                    </Grid>
+                    <Slider x:Name="RotXSlider" Minimum="-180" Maximum="180" Value="0" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="OnCameraControlChanged"/>
+                </StackPanel>
+
+                <StackPanel Margin="0,0,0,8">
+                    <Grid>
+                        <TextBlock Text="Ось Y:" Foreground="White"/>
+                        <TextBlock x:Name="RotYValueText" Text="0°" Foreground="White" HorizontalAlignment="Right"/>
+                    </Grid>
+                    <Slider x:Name="RotYSlider" Minimum="-180" Maximum="180" Value="0" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="OnCameraControlChanged"/>
+                </StackPanel>
+
+                <StackPanel Margin="0,0,0,8">
+                    <Grid>
+                        <TextBlock Text="Ось Z:" Foreground="White"/>
+                        <TextBlock x:Name="RotZValueText" Text="0°" Foreground="White" HorizontalAlignment="Right"/>
+                    </Grid>
+                    <Slider x:Name="RotZSlider" Minimum="-180" Maximum="180" Value="0" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="OnCameraControlChanged"/>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Window>

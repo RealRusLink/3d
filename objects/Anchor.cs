@@ -14,7 +14,7 @@ public class Anchor(Point p, double xr, double yr, double zr)
     {
         double cosXf = Math.Cos(from.Xr);
         double sinXf = Math.Sin(from.Xr);
-
+ 
         double x1 = point.X;
         double y1 = point.Y * cosXf - point.Z * sinXf;
         double z1 = point.Y * sinXf + point.Z * cosXf;
